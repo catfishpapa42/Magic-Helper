@@ -1,0 +1,56 @@
+
+name: Build MTG Arena Companion APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "MTG_Arena_Companion_Android_Project.zip"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Unpack project
+        run: |
+          mkdir android-project
+          unzip -q MTG_Arena_Companion_Android_Project.zip -d android-project
+
+      - name: Add Kotlin build support
+        run: |
+          sed -i "/com.android.application.*apply false/a\\    id 'org.jetbrains.kotlin.android' version '2.0.21' apply false" android-project/build.gradle
+          sed -i "s/id 'com.android.application'/id 'com.android.application'\\n    id 'org.jetbrains.kotlin.android'/" android-project/app/build.gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: android-project
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MTG-Arena-Companion-APK
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk
