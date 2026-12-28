@@ -40,6 +40,9 @@ jobs:
         run: |
           sed -i "/com.android.application.*apply false/a\\    id 'org.jetbrains.kotlin.android' version '2.0.21' apply false" android-project/build.gradle
           sed -i "s/id 'com.android.application'/id 'com.android.application'\\n    id 'org.jetbrains.kotlin.android'/" android-project/app/build.gradle
+          sed -i "/android {/a\\    compileOptions {\\n        sourceCompatibility JavaVersion.VERSION_17\\n        targetCompatibility JavaVersion.VERSION_17\\n    }\\n    kotlinOptions {\\n        jvmTarget = '17'\\n    }" android-project/app/build.gradle
+
+         
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
